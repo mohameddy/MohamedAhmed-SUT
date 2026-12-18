@@ -1,7 +1,4 @@
-<h1 align="left">Hi 👋, I'm Mohamed Ahmed</h1>
-
-###
-
+<h1 align="left">Hi 👋, I'm Mohamed Ahme
 <h2 align="left">Machine Learning Engineer 🤖 | Software Engineer 💻 | Web Developer 🌐 | Game Developer 🎮 | UI/UX Designer 🎨</h2>
 
 ###
