@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcade of Bad Decisions</title>
+<style>
+body{margin:0;background:#0d0221;color:#fff;font-family:monospace;text-align:center;padding:12px}
+h1{color:#ffe600}button{font:inherit;font-size:1.1rem;padding:10px 16px;margin:5px;border:0;border-radius:10px;background:#ff2e88;color:#fff;cursor:pointer}
+canvas{display:block;margin:10px auto;background:#000;max-width:100%;border:3px solid #0ff;touch-action:none}
+#run{position:relative;transition:.15s}
+</style>
+<h1>🕹️ Arcade of Bad Decisions 🤡</h1>
+<button onclick="start('pac')">👻 Pac-Man</button><button onclick="start('snake')">🐍 Snake</button>
+<h2 id="msg">Pick a game. Arrows, or swipe.</h2>
+<canvas id="c" width="340" height="340"></canvas>
+<div><button onclick="turn(-1,0)">⬅️</button><button onclick="turn(0,-1)">⬆️</button><button onclick="turn(0,1)">⬇️</button><button onclick="turn(1,0)">➡️</button></div>
+<h2>Absurd zone</h2>
+<button id="run">💼 Catch me to reject Mohamed</button><br>
+<button onclick="chaos()">🔥 Deploy on Friday</button>
+<button onclick="say(['Meow 🐈','Have you tried turning yourself off and on?','404: motivation not found','The bug is now a feature ✨'])">🔮 Ask the senior dev</button>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),msg=document.getElementById('msg'),N=17,S=20;
+let mode,timer,body,d,next,food,walls,dots,ghost,score,tick;
+const same=(a,b)=>a[0]==b[0]&&a[1]==b[1];
+const wall=p=>p[0]<0||p[1]<0||p[0]>=N||p[1]>=N||walls.has(p+'');
+const rnd=()=>[Math.random()*N|0,Math.random()*N|0];
+function start(m){
+  mode=m;clearInterval(timer);score=tick=0;d=next=[1,0];body=[[1,1]];walls=new Set;dots=new Set;
+  if(m=='pac'){
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+      if(i%4==2&&j%4!=0&&j<N-1||i%4==2&&j==N-1&&i>8)walls.add([i,j]+'');else dots.add([i,j]+'');}
+    ghost=[15,15];
+  } else food=[8,1];
+  msg.textContent=m=='pac'?'Eat the dots. Avoid your deadlines 👻':'Eat the pizza. Do not eat yourself.';
+  timer=setInterval(step,170);draw();
+}
+function turn(a,b){if(mode=='snake'&&body.length>1&&a==-d[0]&&b==-d[1])return;next=[a,b];}
+function end(t){clearInterval(timer);msg.textContent=t+' Score: '+score;}
+function step(){
+  d=next;const h=[body[0][0]+d[0],body[0][1]+d[1]];
+  if(mode=='snake'){
+    if(wall(h)||body.some(p=>same(p,h)))return end('💀 The snake has resigned.');
+    body.unshift(h);
+    if(same(h,food)){score++;do food=rnd();while(body.some(p=>same(p,food)));}else body.pop();
+  } else {
+    if(!wall(h))body[0]=h;
+    if(dots.delete(body[0]+''))score++;
+    if(same(body[0],ghost))return end('👻 Your deadline caught you.');
+    if(++tick%2){
+      const o=[[1,0],[-1,0],[0,1],[0,-1]].map(v=>[ghost[0]+v[0],ghost[1]+v[1]]).filter(p=>!wall(p));
+      const far=p=>Math.abs(p[0]-body[0][0])+Math.abs(p[1]-body[0][1]);
+      ghost=Math.random()<.3?o[Math.random()*o.length|0]:o.sort((a,b)=>far(a)-far(b))[0];
+    }
+    if(same(body[0],ghost))return end('👻 Your deadline caught you.');
+    if(!dots.size)return end('🏆 You graduated!');
+  }
+  draw();
+}
+function emoji(e,p){x.font='17px serif';x.textBaseline='top';x.fillText(e,p[0]*S,p[1]*S+1);}
+function draw(){
+  x.clearRect(0,0,340,340);
+  x.fillStyle='#22f';for(const w of walls){const[i,j]=w.split(',');x.fillRect(i*S,j*S,S,S);}
+  x.fillStyle='#fc9';for(const w of dots){const[i,j]=w.split(',');x.fillRect(i*S+8,j*S+8,4,4);}
+  if(mode=='pac'){emoji('😋',body[0]);emoji('👻',ghost);}
+  else{x.fillStyle='#3f6';body.forEach(p=>x.fillRect(p[0]*S+1,p[1]*S+1,S-2,S-2));emoji('🍕',food);}
+}
+addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();turn(...k);}});
+let t0;c.addEventListener('pointerdown',e=>t0=[e.clientX,e.clientY]);
+c.addEventListener('pointerup',e=>{if(!t0)return;const a=e.clientX-t0[0],b=e.clientY-t0[1];Math.abs(a)>Math.abs(b)?turn(Math.sign(a),0):turn(0,Math.sign(b));});
+const run=document.getElementById('run');
+const flee=()=>run.style.transform=`translate(${Math.random()*160-80}px,${Math.random()*120-60}px)`;
+run.onpointerenter=run.onpointerdown=flee;
+run.onclick=()=>{run.textContent='🎉 Rejection failed. You must hire him.';};
+function say(a){msg.textContent=a[Math.random()*a.length|0];}
+function chaos(){
+  say(['Production is on fire 🔥','Boss is calling 📞','Everything is fine 🙂']);
+  for(let i=0;i<50;i++){const s=document.createElement('div');s.textContent=['🔥','🐛','🐈','🍕','💥'][i%5];
+    s.style.cssText=`position:fixed;left:${Math.random()*95}vw;top:-40px;font-size:30px;pointer-events:none`;
+    document.body.append(s);s.animate({transform:`translateY(110vh) rotate(${Math.random()*720}deg)`},1500+Math.random()*2000).onfinish=()=>s.remove();}
+}
+</script>
